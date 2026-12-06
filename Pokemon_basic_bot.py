@@ -1,45 +1,73 @@
 import numpy as np
 import pandas as pd
 
-def pokemon_bot(user_input: str):
-        data = pd.read_csv("data.csv")
-        pokemon = user_input
-        #Data processing
-        pokemon_mock_key = data["Name"].to_string().split()
-        pokemon_key = []
-        for mock_key in pokemon_mock_key:
-            if not(mock_key[0] >= '0' and mock_key[0] <= '9'):
-                pokemon_key.append(mock_key)
-        user_comment = pokemon.split()
-    
-        #Algorithm processing:
-        bot_reply = 'Sorry I cant find this data, check your answer'
-        ans_key = []
-        for input in user_comment:
-            for key in pokemon_key:
-                if input.lower() == key.lower():
-                    ans_key.append(key)
-    
-        #Bot answer
-        data = pd.read_csv("data.csv", index_col = 'Name')
-        if len(ans_key) == 0:
-            print(bot_reply)
+class pokemon_Info_Bot:
+
+    def __init__(self):
+        print('Bot: Welcome to Pokemon bot info, I will help you find information about any pokemon you like, just give me a name')
+        self.data = pd.read_csv('data.csv')
+        self.user_query = ''
+        self.pokemon_dict = set()
+        self.pokemon_key = []
+        self.user_query_count = 0
+        self.random_game = np.random.default_rng()
+        
+    def first_process(self):
+        pokemon_name = self.data['Name'].to_string(index = False)
+        pokemon_name = pokemon_name.split()
+        for name in pokemon_name:
+            self.pokemon_dict.add(name.lower())
+        
+    def update_user_query(self, user_query):
+        user_query = user_query.lower()
+        self.user_query = user_query.split()
+        self.user_query_count += 1
+
+    def processing_user_query(self):
+        for query in self.user_query:
+            if query in self.pokemon_dict:
+                self.pokemon_key.append(query)
+
+    def provide_answer(self):
+        if len(self.pokemon_key) > 0:
+            print('Bot: Here is the answer I find: ')
+            for key in self.pokemon_key:
+                print(self.data[self.data['Name'] == key.capitalize()])
+            print('Bot: I feel free when you ask another question and you can exit by type EXIT or I can tell you a really interesting fact about pokemon by type fact')
         else:
-            print('Bot: Here is the related answer I found: ')
-            for key in ans_key:
-                print(data.loc[key])
+            print('Bot: My data is not enough to answer this question, please try again or you can exit by type EXIT')
+
+    def split_fact(self):
+        random_fact = self.random_game.integers(0, 151)
+        print('Here is the really interesting fact: ')
+        print(self.data.loc[random_fact])
+
+    def data_cleaning(self):
+        self.pokemon_key, self.user_query = [], ''
 
 if __name__ == '__main__':
-    user_query = 0
+
+    poke_bot = pokemon_Info_Bot()
+    poke_bot.first_process()
     while True:
-        if user_query == 0:
-            print('Bot: Welcome to pokemon bot info, I will help you find the information of any pokemon pet you like: ')
-        else:
-            print('Bot: You can print 1 to exit or continuing searching pokemon info if you like: ')
-        user_comment = input('You: ')
-        if user_comment == '1':
-            print('Exit succesfully!')
+        user_input = input('You: ')
+        user_input = user_input.lower()
+        if user_input == 'exit':
+            print('Bot: Exit sucessfully')
             break
         else:
-            pokemon_bot(user_comment)
-            user_query += 1
+            poke_bot.update_user_query(user_input)
+            poke_bot.processing_user_query()
+            poke_bot.provide_answer()
+            wanna_split_fact = input('You: ')
+            wanna_split_fact = wanna_split_fact.lower()
+            if wanna_split_fact == 'exit':
+                print('Bot: Exit sucessfully')
+                poke_bot.data_cleaning()
+                break
+            if wanna_split_fact == 'fact':
+                poke_bot.split_fact()
+            poke_bot.data_cleaning()
+    
+    
+    
